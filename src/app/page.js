@@ -1,66 +1,97 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client";
+import { useEffect, useRef } from "react";
 
 export default function Home() {
+  const containerRef = useRef(null);
+  const highlightRef = useRef(null);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    const highlight = highlightRef.current;
+    const gridItems = container.querySelectorAll(".grid-item");
+    const firstItem = container.querySelector(".grid-item"); // ✅ FIX
+
+    const highlightColors = [
+      "#E24E1B",
+      "#4381C1",
+      "#F79824",
+      "#04A777",
+      "#5B8C5A",
+      "#2176FF",
+      "#818D92",
+      "#22AAA1",
+    ];
+
+    gridItems.forEach((item, index) => {
+      item.dataset.color = highlightColors[index % highlightColors.length];
+    });
+
+    const moveToElement = (element) => {
+      if (element) {
+        const rect = element.getBoundingClientRect();
+        const containerRect = container.getBoundingClientRect();
+
+        highlight.style.transform = `translate(${
+          rect.left - containerRect.left
+        }px, ${rect.top - containerRect.top}px)`;
+        highlight.style.width = `${rect.width}px`;
+        highlight.style.height = `${rect.height}px`;
+        highlight.style.backgroundColor = element.dataset.color;
+      }
+    };
+
+    const moveHighlight = (e) => {
+      const hoveredElement = document.elementFromPoint(e.clientX, e.clientY);
+      if (hoveredElement && hoveredElement.classList.contains("grid-item")) {
+        moveToElement(hoveredElement);
+      } else if (
+        hoveredElement &&
+        hoveredElement.parentElement &&
+        hoveredElement.parentElement.classList.contains("grid-item")
+      ) {
+        moveToElement(hoveredElement.parentElement);
+      }
+    };
+
+    moveToElement(firstItem);
+
+    container.addEventListener("mousemove", moveHighlight);
+
+    return () => {
+      container.removeEventListener("mousemove", moveHighlight);
+    };
+  }, []);
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.js file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <>
+      <nav>
+        <p>Thakuma.dev</p>
+        <p>/ Experiment 448</p>
+      </nav>
+
+      <div className="container" ref={containerRef}>
+        <div className="grid">
+          <div className="grid-row">
+            <div className="grid-item"><p>( html )</p></div>
+            <div className="grid-item"><p>( css )</p></div>
+            <div className="grid-item"><p>( javascript )</p></div>
+          </div>
+          <div className="grid-row">
+            <div className="grid-item"><p>( gsap )</p></div>
+            <div className="grid-item"><p>( scrolltrigger )</p></div>
+            <div className="grid-item"><p>( react )</p></div>
+            <div className="grid-item"><p>( next.js)</p></div>
+            <div className="grid-item"><p>( three.js)</p></div>
+          </div>
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+
+        <div className="highlight" ref={highlightRef}></div>
+      </div>
+
+      <footer>
+        <p>Get the Source Code by Commenting "Magnet"</p>
+        <p>Follow for more!</p>
+      </footer>
+    </>
   );
 }
